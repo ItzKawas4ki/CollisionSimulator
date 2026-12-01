@@ -8,7 +8,36 @@ namespace Loading
 {
     public class Loader
     {
-        public static SimulationConfig LoadConfig(string[] args)
+        private static string ResolveConfigPath(string filePath)
+        {
+            if (File.Exists(filePath))
+                return filePath;
+
+            // Tenta localizar na pasta do executável ou pastas acima (útil ao rodar direto de bin/Debug/...)
+            string baseDir = AppContext.BaseDirectory;
+            string candidate = Path.Combine(baseDir, filePath);
+            if (File.Exists(candidate))
+                return candidate;
+
+            DirectoryInfo? dir = new DirectoryInfo(baseDir);
+            for (int depth = 0; depth < 4 && dir?.Parent != null; depth++)
+            {
+                dir = dir.Parent;
+                candidate = Path.Combine(dir.FullName, filePath);
+                if (File.Exists(candidate))
+                    return candidate;
+            }
+
+            throw new FileNotFoundException($"Arquivo de configuração não encontrado: {filePath}");
+        }
+
+        private static float ParseFloatFlexible(string value)
+        {
+            string normalized = value.Trim().Replace(',', '.');
+            return float.Parse(normalized, NumberStyles.Float, CultureInfo.InvariantCulture);
+        }
+
+        public static SimulationConfig LoadRawConfig(string[] args)
         {
             string filePath = "config.json";
 
@@ -20,15 +49,13 @@ namespace Loading
                 startArg = 1;
             }
 
-            if (!File.Exists(filePath))
-            {
-                throw new FileNotFoundException($"Arquivo de configuração não encontrado: {filePath}");
-            }
-
-            string jsonContent = File.ReadAllText(filePath);
+            string resolvedPath = ResolveConfigPath(filePath);
+            string jsonContent = File.ReadAllText(resolvedPath);
             var options = new JsonSerializerOptions
             {
-                PropertyNameCaseInsensitive = true
+                PropertyNameCaseInsensitive = true,
+                AllowTrailingCommas = true,
+                ReadCommentHandling = JsonCommentHandling.Skip
             };
 
             SimulationConfig config = JsonSerializer.Deserialize<SimulationConfig>(jsonContent, options) ?? new SimulationConfig();
@@ -49,15 +76,15 @@ namespace Loading
                         break;
                     case "--speed":
                     case "--avgspeed":
-                        config.avgSpeed = float.Parse(val, CultureInfo.InvariantCulture);
+                        config.avgSpeed = ParseFloatFlexible(val);
                         i++;
                         break;
                     case "--dt":
-                        config.dt = float.Parse(val, CultureInfo.InvariantCulture);
+                        config.dt = ParseFloatFlexible(val);
                         i++;
                         break;
                     case "--radius":
-                        config.radius = float.Parse(val, CultureInfo.InvariantCulture);
+                        config.radius = ParseFloatFlexible(val);
                         i++;
                         break;
                     case "--width":
@@ -71,32 +98,47 @@ namespace Loading
                 }
             }
 
+            if (!float.IsFinite(config.dt) || config.dt < 0f)
+                config.dt = 0.016f;
+
+            if (!float.IsFinite(config.avgSpeed) || config.avgSpeed < 0f)
+                config.avgSpeed = 200.0f;
+
+            if (config.numParticles < 0)
+                config.numParticles = 0;
+
+            return config;
+        }
+
+        public static SimulationConfig LoadConfig(string[] args)
+        {
+            SimulationConfig config = LoadRawConfig(args);
             InitializeRandomParticles(config);
             return config;
         }
 
-        private static void InitializeRandomParticles(SimulationConfig config)
+        public static void InitializeRandomParticles(SimulationConfig config)
         {
+            float maxAllowedRadius = MathF.Max(4f, MathF.Min(config.screenWidth, config.screenHeight) * 0.45f);
+            float defaultRadius = config.radius > 0f ? Math.Clamp(config.radius, 2f, maxAllowedRadius) : 14.0f;
+
             // Se numParticles foi informado (no JSON ou CLI), gera as esferas faltantes na lista
             while (config.particles.Count < config.numParticles)
             {
                 Particle p = new Particle
                 {
-                    radius = config.radius > 0f ? config.radius : 14.0f
+                    radius = defaultRadius
                 };
                 config.particles.Add(p);
             }
 
             float baseSpeed = config.avgSpeed > 0f ? config.avgSpeed : 200.0f;
-            const int maxAttempts = 200;
+            int maxAttempts = config.particles.Count > 300 ? 25 : 150;
 
             for (int i = 0; i < config.particles.Count; i++)
             {
                 Particle p = config.particles[i];
-                if (p.radius <= 0f)
-                {
-                    p.radius = config.radius > 0f ? config.radius : 14.0f;
-                }
+                p.radius = p.radius > 0f ? Math.Clamp(p.radius, 2f, maxAllowedRadius) : defaultRadius;
 
                 // 1. Gera velocidade aleatória (módulo em torno de avgSpeed e direção 0..2pi) se não foi definida no JSON
                 if (float.IsNaN(p.velX) || float.IsNaN(p.velY))
@@ -113,7 +155,11 @@ namespace Loading
                 bool missingY = float.IsNaN(p.posY);
 
                 if (!missingX && !missingY)
+                {
+                    p.posX = Math.Clamp(p.posX, p.radius, MathF.Max(p.radius, config.screenWidth - p.radius));
+                    p.posY = Math.Clamp(p.posY, p.radius, MathF.Max(p.radius, config.screenHeight - p.radius));
                     continue;
+                }
 
                 float minX = MathF.Min(p.radius, config.screenWidth * 0.5f);
                 float maxX = MathF.Max(minX, config.screenWidth - p.radius);
@@ -130,9 +176,8 @@ namespace Loading
                         : p.posY;
 
                     bool overlaps = false;
-                    for (int j = 0; j < config.particles.Count; j++)
+                    for (int j = 0; j < i; j++)
                     {
-                        if (i == j) continue;
                         Particle other = config.particles[j];
                         if (float.IsNaN(other.posX) || float.IsNaN(other.posY)) continue;
 

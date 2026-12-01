@@ -104,8 +104,11 @@ namespace UI
                     Vector2 pos = drawData.DisplayPos;
                     int rectX = (int)(pcmd.ClipRect.X - pos.X);
                     int rectY = (int)(pcmd.ClipRect.Y - pos.Y);
-                    int rectW = (int)(pcmd.ClipRect.Z - rectX);
-                    int rectH = (int)(pcmd.ClipRect.W - rectY);
+                    int rectW = (int)(pcmd.ClipRect.Z - pcmd.ClipRect.X);
+                    int rectH = (int)(pcmd.ClipRect.W - pcmd.ClipRect.Y);
+
+                    if (rectW <= 0 || rectH <= 0)
+                        continue;
 
                     BeginScissorMode(rectX, rectY, rectW, rectH);
 

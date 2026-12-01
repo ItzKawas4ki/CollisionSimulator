@@ -18,16 +18,21 @@ namespace Physics
         {
             foreach (Particle particle in particles)
             {
+                float minX = MathF.Min(particle.radius, screenWidth * 0.5f);
+                float maxX = MathF.Max(minX, screenWidth - particle.radius);
+                float minY = MathF.Min(particle.radius, screenHeight * 0.5f);
+                float maxY = MathF.Max(minY, screenHeight - particle.radius);
+
                 if (particle.posX - particle.radius <= 0 || particle.posX + particle.radius >= screenWidth)
                 {
                     particle.velX = -particle.velX;
-                    particle.posX = Math.Clamp(particle.posX, 0 + particle.radius, screenWidth - particle.radius);
+                    particle.posX = Math.Clamp(particle.posX, minX, maxX);
                 }
 
                 if (particle.posY - particle.radius <= 0 || particle.posY + particle.radius >= screenHeight)
                 {
                     particle.velY = -particle.velY;
-                    particle.posY = Math.Clamp(particle.posY, 0 + particle.radius, screenHeight - particle.radius);
+                    particle.posY = Math.Clamp(particle.posY, minY, maxY);
                 }
             }
         }

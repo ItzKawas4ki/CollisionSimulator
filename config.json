@@ -1,5 +1,5 @@
 {
-  "screenWidth": 900,
+  "screenWidth": 500,
   "screenHeight": 500,
   "numParticles": 15,
   "avgSpeed": 240.0,

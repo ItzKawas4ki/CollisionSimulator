@@ -17,15 +17,42 @@ namespace Program
     {
         public static void Main(string[] args)
         {
-            SimulationConfig config = Loader.LoadConfig(args);
+            SimulationConfig config = Loader.LoadRawConfig(args);
 
-            int screenWidth = config.screenWidth;
-            int screenHeight = config.screenHeight;
+            // Inicializa sempre em tamanho seguro com borda (evita bug de janela OpenGL sem borda/transparente no Windows + GPUs AMD/OBS quando tamanho >= monitor)
+            InitWindow(800, 450, "CollisionSIM");
+            SetTargetFPS(60);
+
+            int monitor = GetCurrentMonitor();
+            int monW = GetMonitorWidth(monitor);
+            int monH = GetMonitorHeight(monitor);
+
+            int maxW = monW > 320 ? monW - 16 : Math.Max(320, config.screenWidth);
+            int maxH = monH > 280 ? monH - 68 : Math.Max(240, config.screenHeight);
+
+            int screenWidth = Math.Clamp(config.screenWidth, 320, maxW);
+            int screenHeight = Math.Clamp(config.screenHeight, 240, maxH);
+            config.screenWidth = screenWidth;
+            config.screenHeight = screenHeight;
+
+            SetWindowSize(screenWidth, screenHeight);
+            if (monW > 0 && monH > 0)
+            {
+                Vector2 monPos = GetMonitorPosition(monitor);
+                int winX = (int)monPos.X + Math.Max(8, (monW - screenWidth) / 2);
+                int winY = (int)monPos.Y + Math.Max(30, (monH - 40 - screenHeight) / 2);
+                SetWindowPosition(winX, winY);
+            }
+
+            // Desenha imediatamente o primeiro frame opaco antes de qualquer processamento pesado
+            BeginDrawing();
+            ClearBackground(Color.Black);
+            EndDrawing();
+
+            Loader.InitializeRandomParticles(config);
+
             float dt = config.dt;
             List<Particle> particles = config.particles;
-
-            InitWindow(screenWidth, screenHeight, "CollisionSIM");
-            SetTargetFPS(60);
 
             using rlImGui imgui = new rlImGui();
             imgui.Load(screenWidth, screenHeight);
@@ -37,6 +64,8 @@ namespace Program
 
             while (!WindowShouldClose())
             {
+                screenWidth = GetScreenWidth();
+                screenHeight = GetScreenHeight();
                 // Pausar / Continuar com ESPAÇO ou tecla P
                 if (IsKeyPressed(KeyboardKey.Space) || IsKeyPressed(KeyboardKey.P))
                 {
@@ -113,6 +142,16 @@ namespace Program
 
                 if (ImGui.Begin("Inspector - CollisionSIM"))
                 {
+                    // Garante que o painel não fique fora da tela caso o tamanho da janela tenha sido reduzido
+                    Vector2 winPos = ImGui.GetWindowPos();
+                    if (winPos.X > screenWidth - 60 || winPos.Y > screenHeight - 40 || winPos.X < 0 || winPos.Y < 0)
+                    {
+                        ImGui.SetWindowPos(new Vector2(
+                            Math.Clamp(winPos.X, 0, Math.Max(0, screenWidth - 120)),
+                            Math.Clamp(winPos.Y, 0, Math.Max(0, screenHeight - 60))
+                        ));
+                    }
+
                     // Controles de Simulação
                     ImGui.Text($"Esferas: {particles.Count} | dt: {dt:F4}");
                     if (ImGui.Button(isPaused ? "Continuar (Espaco)" : "Pausar (Espaco)", new Vector2(-1, 28)))
