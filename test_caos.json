@@ -1,0 +1,27 @@
+{
+  "screenWidth": 700,
+  "screenHeight": 500,
+  "particles": [
+    { "posX": 80, "posY": 80, "velX": 5, "velY": 4, "radius": 8.0 },
+    { "posX": 180, "posY": 80, "velX": -4, "velY": 5, "radius": 8.0 },
+    { "posX": 280, "posY": 80, "velX": 6, "velY": -3, "radius": 8.0 },
+    { "posX": 380, "posY": 80, "velX": -5, "velY": -4, "radius": 8.0 },
+    { "posX": 480, "posY": 80, "velX": 4, "velY": 6, "radius": 8.0 },
+    { "posX": 580, "posY": 80, "velX": -6, "velY": 3, "radius": 8.0 },
+    { "posX": 80, "posY": 200, "velX": -3, "velY": -6, "radius": 9.0 },
+    { "posX": 180, "posY": 200, "velX": 5, "velY": -5, "radius": 9.0 },
+    { "posX": 280, "posY": 200, "velX": -4, "velY": 4, "radius": 9.0 },
+    { "posX": 380, "posY": 200, "velX": 6, "velY": 5, "radius": 9.0 },
+    { "posX": 480, "posY": 200, "velX": -5, "velY": -3, "radius": 9.0 },
+    { "posX": 580, "posY": 200, "velX": 3, "velY": -5, "radius": 9.0 },
+    { "posX": 80, "posY": 320, "velX": 6, "velY": 4, "radius": 7.0 },
+    { "posX": 180, "posY": 320, "velX": -6, "velY": -4, "radius": 7.0 },
+    { "posX": 280, "posY": 320, "velX": 4, "velY": -6, "radius": 7.0 },
+    { "posX": 380, "posY": 320, "velX": -4, "velY": 6, "radius": 7.0 },
+    { "posX": 480, "posY": 320, "velX": 5, "velY": 5, "radius": 7.0 },
+    { "posX": 580, "posY": 320, "velX": -5, "velY": -5, "radius": 7.0 },
+    { "posX": 150, "posY": 420, "velX": 7, "velY": -3, "radius": 10.0 },
+    { "posX": 350, "posY": 420, "velX": -3, "velY": -7, "radius": 10.0 },
+    { "posX": 550, "posY": 420, "velX": -7, "velY": 3, "radius": 10.0 }
+  ]
+}

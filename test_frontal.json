@@ -1,0 +1,27 @@
+{
+  "screenWidth": 800,
+  "screenHeight": 300,
+  "particles": [
+    {
+      "posX": 100,
+      "posY": 150,
+      "velX": 6,
+      "velY": 0,
+      "radius": 20.0
+    },
+    {
+      "posX": 700,
+      "posY": 150,
+      "velX": -6,
+      "velY": 0,
+      "radius": 20.0
+    },
+    {
+      "posX": 400,
+      "posY": 150,
+      "velX": 0,
+      "velY": 0,
+      "radius": 20.0
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+# Pastas de compilacao e cache do .NET
+[Bb]in/
+[Oo]bj/
+out/
+
+# Configuracoes locais de IDEs e editores
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# Estado local de posicao de janela do ImGui
+imgui.ini
+
+# Arquivos temporarios de sistema operacional
+.DS_Store
+Thumbs.db

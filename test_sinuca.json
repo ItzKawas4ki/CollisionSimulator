@@ -1,0 +1,55 @@
+{
+  "screenWidth": 900,
+  "screenHeight": 500,
+  "particles": [
+    {
+      "posX": 500,
+      "posY": 250,
+      "velX": 0,
+      "velY": 0,
+      "radius": 15.0
+    },
+    {
+      "posX": 527,
+      "posY": 234,
+      "velX": 0,
+      "velY": 0,
+      "radius": 15.0
+    },
+    {
+      "posX": 527,
+      "posY": 266,
+      "velX": 0,
+      "velY": 0,
+      "radius": 15.0
+    },
+    {
+      "posX": 554,
+      "posY": 218,
+      "velX": 0,
+      "velY": 0,
+      "radius": 15.0
+    },
+    {
+      "posX": 554,
+      "posY": 250,
+      "velX": 0,
+      "velY": 0,
+      "radius": 15.0
+    },
+    {
+      "posX": 554,
+      "posY": 282,
+      "velX": 0,
+      "velY": 0,
+      "radius": 15.0
+    },
+    {
+      "posX": 150,
+      "posY": 250,
+      "velX": 12,
+      "velY": 0,
+      "radius": 16.0
+    }
+  ]
+}
