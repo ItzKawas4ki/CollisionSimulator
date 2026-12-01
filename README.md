@@ -22,7 +22,7 @@ No Windows:
 Abra o terminal como administrador e execute o arquivo setup.bat
 
 ```batch
-setup.bat
+.\setup.bat
 ```
 **Lembre-se que é necessário estar dentro da pasta extraída para executar o arquivo**
 
@@ -31,7 +31,7 @@ No Linux/MacOS:
 Abra o terminal e execute o arquivo setup.sh
 
 ```bash
-setup.sh
+.\setup.sh
 ```
 
 Caso o sistema não permita a execução do arquivo use o comando:
